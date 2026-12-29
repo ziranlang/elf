@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "name": "ziran/elf",
+  "license": "BSD-3-Clause",
+  "description": "Write ELF64 x86-64 relocatable objects with symbols, explicit relocation addends and COMDAT groups.",
+  "entries": {
+    "elf": {"source": "elf.c", "kind": "library"}
+  },
+  "hosts": {"include": ["ziran_elf.h", "ziran_elf.c"]},
+  "assets": ["LICENSE"]
+}

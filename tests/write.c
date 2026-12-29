@@ -12,7 +12,8 @@ static void reject(const ziran_elf_object *obj) {
   assert(!bytes && !length && *error && !error[6]);
 }
 
-int main(void) {
+int main(int argc, char **argv) {
+  (void)argv;
   /* mov number(%rip),%edi ; jmp twice@PLT */
   unsigned char code[] = {0x8b, 0x3d, 0, 0, 0, 0, 0xe9, 0, 0, 0, 0};
   unsigned char number[] = {21, 0, 0, 0};
@@ -36,6 +37,19 @@ int main(void) {
   unsigned char *bytes;
   size_t length;
   char err[128];
+  if (argc > 1) {
+    obj.executable_stack = 1;
+    obj.section_count = obj.symbol_count = obj.reloc_count = 0;
+    if (argc > 2) {
+      ziran_elf_section supplied = {".note.GNU-stack", NULL, 0, 0, 1, 0, 1, 0};
+      sections[0] = supplied;
+      obj.section_count = 1;
+    }
+    assert(ziran_elf_write(&obj, &bytes, &length, err, sizeof err));
+    assert(fwrite(bytes, 1, length, stdout) == length);
+    free(bytes);
+    return 0;
+  }
   assert(ziran_elf_write(&obj, &bytes, &length, err, sizeof err));
   assert(!*err && length < 4096 && fwrite(bytes, 1, length, stdout) == length);
   free(bytes);
@@ -51,6 +65,8 @@ int main(void) {
   relocs[0].symbol = 8;
   reject(&obj);
   relocs[0].symbol = 3;
+  relocs[0].offset = 8;
+  reject(&obj);
   relocs[0].offset = 11;
   reject(&obj);
   obj.reloc_count = 0;

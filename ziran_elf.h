@@ -37,8 +37,12 @@ typedef struct {
   int executable_stack; /* emits .note.GNU-stack unless supplied */
 } ziran_elf_object;
 
+#ifndef ZIRAN_ELF_API
+#define ZIRAN_ELF_API
+#endif
+
 /* Returns 1 on success. Caller frees *data with free(). On failure returns
  * 0, clears outputs and writes a diagnostic if error space is supplied. */
-int ziran_elf_write(const ziran_elf_object *object, unsigned char **data, size_t *size,
-                    char *error, size_t error_size);
+ZIRAN_ELF_API int ziran_elf_write(const ziran_elf_object *object, unsigned char **data,
+                                  size_t *size, char *error, size_t error_size);
 #endif

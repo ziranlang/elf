@@ -57,6 +57,41 @@ static int reserve(size_t *length, size_t amount) {
   return 1;
 }
 
+/* Check the complete field for common x86-64 data and branch relocations.
+ * Other ABI relocation codes are passed through for the linker. */
+static unsigned field_size(uint32_t type) {
+  switch (type) {
+  case 0:
+    return 0; /* NONE */
+  case 1:
+  case 24:
+  case 25:
+  case 27:
+  case 28:
+  case 29:
+  case 30:
+  case 31:
+  case 33:
+    return 8;
+  case 2:
+  case 3:
+  case 4:
+  case 9:
+  case 10:
+  case 11:
+  case 26:
+  case 32:
+  case 41:
+  case 42:
+    return 4;
+  case 12:
+  case 13:
+    return 2;
+  default:
+    return 1;
+  }
+}
+
 /* Validation and counting happen before any payload bytes are read. */
 static const char *plan(Layout *l, const ziran_elf_object *o) {
   size_t i;
@@ -89,6 +124,10 @@ static const char *plan(Layout *l, const ziran_elf_object *o) {
   }
   for (i = 0; i < o->section_count; ++i) {
     const ziran_elf_section *s = &o->sections[i];
+    if (s->type == S_SYMTAB || s->type == S_RELA || s->type == S_GROUP ||
+        s->type == 9) {
+      return "provide symbols, relocations and groups through the object model";
+    }
     if (!s->name || (s->size && !s->data && s->type != S_NOBITS)) {
       return "missing section name or data";
     }
@@ -116,8 +155,8 @@ static const char *plan(Layout *l, const ziran_elf_object *o) {
     if (!r->section || r->section > o->section_count || r->symbol > o->symbol_count) {
       return "invalid relocation reference";
     }
-    if (r->offset > o->sections[r->section - 1].size ||
-        (r->type && r->offset == o->sections[r->section - 1].size)) {
+    size_t limit = o->sections[r->section - 1].size;
+    if (r->offset > limit || field_size(r->type) > limit - r->offset) {
       return "invalid relocation offset";
     }
     if (!l->rela[r->section]) {
@@ -306,8 +345,8 @@ static void emit(Layout *l, const ziran_elf_object *o, unsigned char *out) {
   }
 }
 
-int ziran_elf_write(const ziran_elf_object *o, unsigned char **data, size_t *size,
-                    char *error, size_t error_size) {
+ZIRAN_ELF_API int ziran_elf_write(const ziran_elf_object *o, unsigned char **data,
+                                  size_t *size, char *error, size_t error_size) {
   Layout layout = {0};
   const char *message = NULL;
   if (data) {

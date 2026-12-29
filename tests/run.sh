@@ -14,3 +14,9 @@ grep -F '.note.GNU-stack' "$tmp/report"
 ${CC:-cc} tests/link.c "$tmp/answer.o" "$tmp/answer.o" -o "$tmp/check"
 "$tmp/check"
 readelf -W -l "$tmp/check" | grep 'GNU_STACK .* RW '
+"$tmp/write" exec > "$tmp/exec.o"
+readelf -WS "$tmp/exec.o" | grep '\.note.GNU-stack .* X '
+"$tmp/write" exec supplied > "$tmp/supplied.o"
+readelf -WS "$tmp/supplied.o" > "$tmp/headers"
+test "$(grep -c '\.note.GNU-stack' "$tmp/headers")" = 1
+if grep '\.note.GNU-stack .* X ' "$tmp/headers"; then exit 1; fi
