@@ -69,6 +69,7 @@ enum {
   WEAK = 2,
   OBJECT = 1,
   FUNCTION = 2,
+  SECTION = 3,
   THREAD_LOCAL = 6,
   INDIRECT_FUNCTION = 10
 };
@@ -651,6 +652,14 @@ static Target target_of(const Link *l, size_t input, const ziran_elf_reloc *r) {
   return t;
 }
 
+/* Whether T is a thread-local variable or the section of such variables. */
+static int is_thread_local(const Link *l, const Target *t) {
+  const ziran_elf_symbol *s = t->symbol;
+  return s->type == THREAD_LOCAL ||
+         (s->type == SECTION && s->section &&
+          l->inputs[t->input].object->sections[s->section - 1].flags & F_THREAD);
+}
+
 /* The instruction can take the address itself in place of the one in ADDRESSES. */
 static int is_direct(const ziran_elf_section *s, const ziran_elf_reloc *r,
                      const Target *t) {
@@ -736,7 +745,7 @@ static void scan(Link *l, size_t input, const ziran_elf_reloc *r) {
   uint32_t library = name && !t.symbol ? name->library : 0;
   const char *text = name ? name->name : t.symbol->name ? t.symbol->name : s->name;
   int thread =
-      t.symbol ? t.symbol->type == THREAD_LOCAL : library && name->type == THREAD_LOCAL;
+      t.symbol ? is_thread_local(l, &t) : library && name->type == THREAD_LOCAL;
   if (!t.symbol && !library && name->needed) {
     fail(l, "%s: %s is not defined, and no library has it", file, text);
     return;

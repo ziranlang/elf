@@ -26,9 +26,13 @@ static const ziran_elf_section sections[] = {
     {".tbss", NULL, 4, ALLOC | WRITE | THREAD, 4, 0, 8, 0},
     {".rodata.pointer", pointer, 8, ALLOC, 8, 0, 1, 0}};
 static const ziran_elf_symbol symbols[] = {
-    {"main", 0, sizeof code, 1, 1, 2, 0}, {"text", 0, sizeof text, 2, 0, 1, 0},
-    {"puts", 0, 0, 0, 1, 0, 0},           {"stdout", 0, 0, 0, 1, 0, 0},
-    {"nowhere", 0, 0, 0, 1, 0, 0},        {"own", 0, 4, 3, 1, 6, 0},
+    {"main", 0, sizeof code, 1, 1, 2, 0},
+    {"text", 0, sizeof text, 2, 0, 1, 0},
+    {"puts", 0, 0, 0, 1, 0, 0},
+    {"stdout", 0, 0, 0, 1, 0, 0},
+    {"nowhere", 0, 0, 0, 1, 0, 0},
+    {"own", 0, 4, 3, 1, 6, 0},
+    {NULL, 0, 0, 3, 0, 3, 0}, /* the section .tbss */
     {"shared", 0, 4, 0xfff2, 1, 1, 0}};
 
 typedef struct {
@@ -39,10 +43,11 @@ typedef struct {
 } Case;
 
 static const Case cases[] = {
-    {NULL, 6, {0}, 0},
+    {NULL, 7, {1, 7, 23, 7, 0}, 0},
+    {NULL, 6, {0}, 0}, /* the last one that links gets run */
     {"nowhere is not defined", 6, {1, 5, 4, 12, -4}, 0},
     {"main is defined in hand.o and in again.o", 6, {0}, 1},
-    {"shared is a common symbol", 7, {0}, 0},
+    {"shared is a common symbol", 8, {0}, 0},
     {"stdout is data of a library", 6, {1, 4, 2, 7, -4}, 0},
     {"must be writable", 6, {4, 2, 1, 0, 0}, 0},
     {"needs a fixed program", 6, {1, 2, 10, 7, 0}, 0},
