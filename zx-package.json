@@ -2,10 +2,10 @@
   "format": 1,
   "name": "ziran/elf",
   "license": "BSD-3-Clause",
-  "description": "Write ELF64 x86-64 relocatable objects with symbols, explicit relocation addends and COMDAT groups.",
+  "description": "Write ELF64 x86-64 relocatable objects with symbols, explicit relocation addends and COMDAT groups, and link dynamic Linux programs.",
   "entries": {
     "elf": {"source": "elf.c", "kind": "library"}
   },
-  "hosts": {"include": ["ziran_elf.h", "ziran_elf.c"]},
+  "hosts": {"include": ["bytes.h", "ziran_elf.h", "ziran_elf.c", "ziran_elf_link.h", "ziran_elf_link.c", "ziran_elf_read.h", "ziran_elf_read.c"]},
   "assets": ["LICENSE"]
 }

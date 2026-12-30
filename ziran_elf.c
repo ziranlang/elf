@@ -1,22 +1,7 @@
 #include "ziran_elf.h"
+#include "bytes.h"
 #include <stdlib.h>
 #include <string.h>
-
-/* Write the wire format directly, independent of host alignment and byte order. */
-static void put16(unsigned char *p, uint16_t n) {
-  p[0] = (unsigned char)n;
-  p[1] = (unsigned char)(n >> 8);
-}
-
-static void put32(unsigned char *p, uint32_t n) {
-  put16(p, (uint16_t)n);
-  put16(p + 2, (uint16_t)(n >> 16));
-}
-
-static void put64(unsigned char *p, uint64_t n) {
-  put32(p, (uint32_t)n);
-  put32(p + 4, (uint32_t)(n >> 32));
-}
 
 enum {
   S_PROGBITS = 1,
